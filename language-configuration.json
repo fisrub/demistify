@@ -1,36 +1,30 @@
 {
-    "comments": {
-        // symbol used for single line comment. Remove this entry if your language does not support line comments
-        "lineComment": "\\$\\$"
-        // symbols used for start and end a block comment. Remove this entry if your language does not support block comments
-        //"blockComment": [ "/*", "*/" ]
-    },
-    // symbols used as brackets
-    "brackets": [
-        ["{", "}"],
-        ["[", "]"],
-        ["(", ")"]
-    ],
-    // symbols that are auto closed when typing
-    "autoClosingPairs": [
-        ["{", "}"],
-        ["[", "]"],
-        ["(", ")"],
-        ["\"", "\""],
-        ["'", "'"]
-    ],
-    // symbols that can be used to surround a selection
-    "surroundingPairs": [
-        ["{", "}"],
-        ["[", "]"],
-        ["(", ")"],
-        ["\"", "\""],
-        ["'", "'"]
-    ],
-    "folding": {
-        "markers": {
-            "start": "\\b(MACRO)\\b",
-            "end": "\\b(ENDMAC)\\b"
-        }
+  "comments": {
+    "lineComment": "$$"
+  },
+  "brackets": [
+    ["(", ")"],
+    ["[", "]"]
+  ],
+  "autoClosingPairs": [
+    { "open": "(", "close": ")" },
+    { "open": "[", "close": "]" },
+    { "open": "'", "close": "'", "notIn": ["string", "comment"] }
+  ],
+  "surroundingPairs": [
+    ["(", ")"],
+    ["[", "]"],
+    ["'", "'"]
+  ],
+  "wordPattern": "(-?\\d*\\.\\d\\w*)|([$&]?[A-Za-z_ÄÖÜäöüß][A-Za-z0-9_ÄÖÜäöüß]*)",
+  "folding": {
+    "markers": {
+      "start": "^\\s*(BEGIN\\s*/|MACRO\\s*/|MEAS\\s*/|\\$\\$\\s*#region\\b)",
+      "end": "^\\s*(END\\s*/|ENDMAC\\b|ENDMES\\b|\\$\\$\\s*#endregion\\b)"
     }
+  },
+  "indentationRules": {
+    "increaseIndentPattern": "^\\s*(BEGIN\\s*/|MACRO\\s*/|MEAS\\s*/)",
+    "decreaseIndentPattern": "^\\s*(END\\s*/|ENDMAC\\b|ENDMES\\b)"
+  }
 }

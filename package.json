@@ -1,28 +1,49 @@
 {
   "name": "demistify",
-  "displayName": "demistify",
-  "description": "language support in VS-Code for demis / dms-programms for Werth CMMs",
-  "version": "0.0.1",
-  "publisher": "fisrub",
-  "repository":"https://github.com/fisrub/demistify.git",
+  "displayName": "Werth DMIS (WinWerth)",
+  "description": "Syntax-Highlighting, Snippets und Editor-Unterstützung für DMIS-Programme aus WinWerth (Werth Messtechnik)",
+  "version": "0.1.0",
+  "publisher": "local",
+  "license": "UNLICENSED",
   "engines": {
-    "vscode": "^1.94.0"
+    "vscode": "^1.60.0"
   },
   "categories": [
-    "Programming Languages"
+    "Programming Languages",
+    "Snippets"
   ],
+  "keywords": ["DMIS", "WinWerth", "Werth", "Messtechnik", "CMM"],
   "icon": "icon/icon.png",
   "contributes": {
-    "languages": [{
+    "languages": [
+      {
       "id": "dmis",
-      "aliases": ["demis", "dmis", "dms"],
-      "extensions": [".dms"],
+        "aliases": ["DMIS (WinWerth)", "dmis"],
+        "extensions": [".dms", ".dmi"],
       "configuration": "./language-configuration.json"
-    }],
-    "grammars": [{
+      }
+    ],
+    "grammars": [
+      {
       "language": "dmis",
-      "scopeName": "source.dms",
+        "scopeName": "source.dmis",
       "path": "./syntaxes/dmis.tmLanguage.json"
-    }]
+      }
+    ],
+    "snippets": [
+      {
+        "language": "dmis",
+        "path": "./snippets/dmis.code-snippets.json"
+      }
+    ],
+    "configurationDefaults": {
+      "[dmis]": {
+        "files.encoding": "utf8",
+        "files.autoGuessEncoding": true,
+        "editor.rulers": [120],
+        "editor.insertSpaces": true,
+        "editor.tabSize": 2
+      }
+    }
   }
 }

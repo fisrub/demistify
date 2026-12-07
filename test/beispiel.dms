@@ -1,0 +1,83 @@
+$$ ********************************************************
+$$ Filename: beispiel.dms
+$$ FileType: Main
+$$ Description: Testdatei für das Syntax-Highlighting
+$$ Revision: 1.00
+$$ Date: 04/12/26
+$$ Programmed by: Test
+$$ ********************************************************
+BEGIN / CHFILE
+
+$$ Einbinden der Macros
+INCLUDE / 'C:\WMT\MACRO\DECLARE.DMS'
+INSERT / BEFORE, 'C:\WMT\MACRO\TestOut.dms'
+
+$$ Variablen
+DECL / INT, test, step, iCount
+DECL / LOCAL, REAL, dX, dY, arr[10;10]
+DECL / CHAR, txMeldung
+LET / $test = 0
+LET / $dX = SQRT( SQR($PosX) + SQR($PosY) ) * 2.5
+LET / $iCount = STRLEN( $txMeldung )
+LET / $SYSEMPTYSTRING = ' '   $$ leerer String
+
+$$ Fehlerbehandlung aktivieren
+ONERROR / (bsp_err)
+
+SNSLCT / S(Matrix1)
+VL(DURCHLICHT) = LITDEF / BACK, 0.000000, 0.000000, 1.000000
+SNSET / VA(VORGABE)
+SNSET / VL(DURCHLICHT), 0.80
+
+F(Kreis_1) = FEAT / CIRCLE, INNER, CART, -15.08000, 2.74750, -76.33550, $
+   0.00000, 0.00000, 1.00000, 38.45400
+MODE / AUTO
+GOTO / -10.14700, -0.26450, -76.33550
+VW(WIN_1) = WINDEF / BOX, -10.147, -0.764, -76.335, 120.0, 120.0, 0.0
+SNSET / VW(WIN_1)
+SNSET / SEARCH, 1.00000
+MEAS / CIRCLE, F(Kreis_1), 1
+PTMEAS / CART, 23.85300, -0.76450, -76.33550, 1.0, 0.0, 0.0
+ENDMES
+
+T(DM_1) = TOL / DIAM, 0.1000, -0.0500
+OUTPUT / F(Kreis_1), T(DM_1)
+D(WKS_1) = TRANS / XORIG, FA(Kreis_1), YORIG, FA(Kreis_1)
+D(WKS_2) = ROTATE / ZAXIS, FA(Gerade_1), -XDIR
+SAVE / D(WKS_2), 3
+ROTAB / RT(ROT_1), ABSL, SHORT, ROTTOT, 180.00000
+ROTSET / A-AXIS
+
+IF / ( &Kreis_1|FT < 0.1 ), (bsp_ok), (bsp_nok)
+IF / ($test), THEN, CALL / TestOut, 'Durchmesser: $dX:3 mm'
+IF / ($step = 1), THEN, LET / $iCount = $iCount + 1, ELSE, JUMPTO / (bsp_ende)
+LET / $dY = &Gerade1|X|2
+CALL / Messen|M1, 'a', 'b'
+
+(bsp_ok)
+TEXT / OUTPUT, '## Kreis OK, Form=$dX:4'
+JUMPTO / (bsp_ende)
+(bsp_nok)
+TEXT / DECISION, 'Weiter?', $step
+FILE / OPEN, 'C:\list\out.txt'
+LET / $iCount = WRITEARRAY($arr, '\arr.txt', '\BL\CR|')
+
+BEGIN/DIALOG, TEST, 500, 300, 'Testdialog'
+PUSHBUTTON, 70, 200, 120, 40, 'Start', 1
+OkButton, 210, 200, 120, 40
+TextBox, 270, 50, 170, 25, $txMeldung
+OptionGroup
+END / DIALOG, $iCount
+
+(bsp_err)
+TEXT / OUTPUT, '## Fehler $ERRORCODE in Zeile $ERRORLINE'
+(bsp_ende)
+ONERROR / (EXIT)
+END / CHFILE
+ENDFIL
+
+MACRO / TestOut, Ausgabetext
+IF / ( $test = 0 ), (noTestOut)
+TEXT / OUTPUT, $CALLARG
+(noTestOut)
+ENDMAC

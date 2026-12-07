@@ -1,118 +1,642 @@
 {
-	"$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
-	"name": "demis",
-	"patterns": [
-		{
-			"name":"comment.line.dmis",
-			"match": "\\$\\$.*"
-		},
-		{
-			"include": "#keywords"
-		},
-		{
-			"include": "#para"
-		},
-		{
-			"include": "#strings"
-		},
-		{
-			"include": "#sqarebrackets"
-		},
-		{
-			"include": "#brackets"
-		}
-	],
-	"repository": {
-		"keywords": {
-			"patterns": [{
-				"name": "keyword.control.dmis",
-				"match": "\\b(<|[>]|BEFORE|BEGIN|CALL|DECISION|DIALOG|ELSE|END|ENDFIL|ENDIF|ENDMAC|EXECUTE|EXIT|FOR|HERE|IF|INCLUDE|INSERT|JUMPTO|MACRO|NEXT|ONCANCEL|ONERROR|ONTHEFLY|THEN|TO|WAIT)\\b\\s*/"
-			},
-			{
-				"name":"keyword.control.demis",
-				"match": "\\b(ENDMAC)\\b"
-			},
-			{
-				"name": "keyword.control.dmis",
-				"match": "\\b(THEN|ELSE)\\b\\s*,"
-			},
-			{
-				"name": "support.control",
-				"match": "\\b(DECL|FILE|SYSTEM|SNSLCT|SNSET|LET|CAD|IMAGE|GRAPIC|MENU|TEXT|OUTPUT|TOL|CONST|GOTO|GOTOAB|ROTNUL|ROTSET|INSERT|OPCUA|ENDFIL)\\b\\s/"
-			},
-			{
-				"name": "support.control",
-				"match": "\\b(LITDEF)\\b\\s/"
-			},
-			{
-				"name": "support.control",
-				"match": "\\b(F|VF|VL|FA|FC|S|VA)\\b\\("
-			},
-			{
-				"name": "constant",
-				"match": "\\b(\\#MC|A-AXIS|B-AXIS|C-AXIS|COOR|CZ|CZSLCT|D|EQUATE|GOTAB|GOTO|LEFT|MNDST|NONE|RECALL|RIGHT|ROTAB|ROTATETO|ROTNUL|ROTORG|ROTSET|ROTTOT|SAVE|WKPLAN|XAXIS|XDIR|XNEG|XORIG|XPOS|XYPLAN|YAXIS|YDIR|YNEG|YORIG|YPOS|YZPLAN|ZAXIS|ZDIR|ZNEG|ZORIG|ZPOS|ZXPLAN|TIME)\\b"
-			},
-			{
-				"name": "constant.werth.demis",
-				"match": "\\b(TYPE|VERSION|DATE|TIME|MAJORVERSION|MINORVERSION|BV-VERSION|MC-VERSION|USER|TEACHEDIT|SENSORCHECK)\\b"
-			},
-			{ 
-				"name":"invalid",
-				"match": "invalid"
-			}
-		]},
-		"para":{
-			"patterns":[{
-				"name":"entity.control.dmis",
-				"match":"[$]\\w+"
-			}]
-			},
-		"strings": {
-			"name": "string.quoted.double.dmis",
-			"begin": "'",
-			"end": "'",
-			"patterns": [
-				{
-					"name": "constant.character.escape.dmis",
-					"match": "\\\\."
-				},
-				{
-					"include": "#para"
-				}
-			]
-		},
-		"sqarebrackets":{
-			"name":"markup.italic.markdown.dmis",
-			"begin":"\\[",
-			"end":"\\]",
-			"patterns": [
-				{
-					"include": "#strings"
-				},
-				{
-					"include": "#para"
-				},
-				{
-					"include": "#self"
-				}
-			]
-		},
-		"brackets":{
-			"name":"markup.italic.demis",
-			"begin":"\\(",
-			"end":"\\)",
-			"patterns": [
-				{
-					"include": "#strings"
-				},
-				{
-					"include": "#para"
-				},
-				{
-					"include": "#self"
-				}
-			]
-		}
-	},
-	"scopeName": "source.dms"
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "DMIS (WinWerth)",
+  "scopeName": "source.dmis",
+  "fileTypes": [
+    "dms",
+    "dmi"
+  ],
+  "patterns": [
+    {
+      "include": "#comment"
+    },
+    {
+      "include": "#string"
+    },
+    {
+      "include": "#continuation"
+    },
+    {
+      "include": "#label-definition"
+    },
+    {
+      "include": "#declaration"
+    },
+    {
+      "include": "#macro-definition"
+    },
+    {
+      "include": "#dialog-name"
+    },
+    {
+      "include": "#call"
+    },
+    {
+      "include": "#definition"
+    },
+    {
+      "include": "#reference"
+    },
+    {
+      "include": "#element-access"
+    },
+    {
+      "include": "#variable"
+    },
+    {
+      "include": "#function"
+    },
+    {
+      "include": "#command"
+    },
+    {
+      "include": "#dialog-control"
+    },
+    {
+      "include": "#label-reference"
+    },
+    {
+      "include": "#constant"
+    },
+    {
+      "include": "#number"
+    },
+    {
+      "include": "#operator"
+    },
+    {
+      "include": "#punctuation"
+    }
+  ],
+  "repository": {
+    "comment": {
+      "begin": "\\$\\$",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.comment.dmis"
+        }
+      },
+      "end": "$",
+      "name": "comment.line.double-dollar.dmis",
+      "patterns": [
+        {
+          "match": "\\G\\s*(Filename|FileType|Description|Revision|Date|Needed Files|Programmed by|Tel\\. Hotline)\\s*(:)",
+          "captures": {
+            "1": {
+              "name": "keyword.other.documentation.header.dmis"
+            },
+            "2": {
+              "name": "punctuation.separator.dmis"
+            }
+          }
+        },
+        {
+          "match": "\\G\\s*([*\\-=]{5,})\\s*$",
+          "name": "comment.line.separator.dmis"
+        },
+        {
+          "match": "\\b(TODO|FIXME|HACK|XXX|NOTE|ACHTUNG)\\b",
+          "name": "keyword.other.todo.dmis"
+        }
+      ]
+    },
+    "string": {
+      "begin": "'",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.begin.dmis"
+        }
+      },
+      "end": "'|$",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.end.dmis"
+        }
+      },
+      "name": "string.quoted.single.dmis",
+      "patterns": [
+        {
+          "match": "(\\$)(SYSDMISMACRONAME|SYSTEACHINACTIVE|SHOWMACRODIALOG|SYSDMISAUTONAME|SYSDMISFILENAME|SYSEMPTYSTRING|PRINTERACTIVE|SYSAUTOACTIVE|GETUPPREFIX|SYSASACTIVE|FILEACTIVE|DATEMONTH|ERRORCODE|ERRORLINE|LOOPCOUNT|SPCACTIVE|SPCACTVIE|SYSNOGOTO|USERACTIV|USERLEVEL|DATEYEAR|SNSINDEX|TIMEHOUR|TOLLIMIT|TOLSTATE|UPPREFIX|USERNAME|CALLARG|DATEDAY|TIMEMIN|TIMESEC|SENSOR|DATE|TIME)\\b(?:(:)(\\d+))?",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.variable.dmis"
+            },
+            "2": {
+              "name": "variable.language.system.dmis"
+            },
+            "3": {
+              "name": "punctuation.separator.format.dmis"
+            },
+            "4": {
+              "name": "constant.numeric.format.dmis"
+            }
+          },
+          "name": "meta.interpolation.dmis"
+        },
+        {
+          "match": "(\\$)([A-Za-z_][A-Za-z0-9_]*)(?:(\\[)([^\\]]*)(\\]))?(?:(:)(\\d+))?",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.variable.dmis"
+            },
+            "2": {
+              "name": "variable.other.interpolated.dmis"
+            },
+            "3": {
+              "name": "punctuation.section.brackets.dmis"
+            },
+            "4": {
+              "name": "variable.other.interpolated.dmis"
+            },
+            "5": {
+              "name": "punctuation.section.brackets.dmis"
+            },
+            "6": {
+              "name": "punctuation.separator.format.dmis"
+            },
+            "7": {
+              "name": "constant.numeric.format.dmis"
+            }
+          },
+          "name": "meta.interpolation.dmis"
+        },
+        {
+          "match": "\\\\(?:BL|CR)\\b",
+          "name": "constant.character.escape.dmis"
+        },
+        {
+          "match": "\\G##",
+          "name": "markup.bold.marker.dmis"
+        }
+      ]
+    },
+    "continuation": {
+      "match": "(?<!\\$)\\$\\s*$",
+      "name": "punctuation.separator.continuation.line.dmis"
+    },
+    "label-definition": {
+      "match": "^\\s*(\\()\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*(\\))\\s*$",
+      "captures": {
+        "1": {
+          "name": "punctuation.definition.label.begin.dmis"
+        },
+        "2": {
+          "name": "entity.name.function.label.dmis"
+        },
+        "3": {
+          "name": "punctuation.definition.label.end.dmis"
+        }
+      },
+      "name": "meta.label.definition.dmis"
+    },
+    "declaration": {
+      "begin": "\\b(DECL)\\s*(/)",
+      "beginCaptures": {
+        "1": {
+          "name": "storage.type.declaration.dmis"
+        },
+        "2": {
+          "name": "punctuation.separator.command.dmis"
+        }
+      },
+      "end": "(?=\\$\\$)|$",
+      "name": "meta.declaration.dmis",
+      "patterns": [
+        {
+          "include": "#continuation"
+        },
+        {
+          "match": "\\b(GLOBAL|LOCAL)\\b",
+          "name": "storage.modifier.scope.dmis"
+        },
+        {
+          "match": "\\b(INT|CHAR|REAL|LONG)\\b",
+          "name": "storage.type.primitive.dmis"
+        },
+        {
+          "include": "#number"
+        },
+        {
+          "match": "[\\[\\];]",
+          "name": "punctuation.section.brackets.dmis"
+        },
+        {
+          "match": ",",
+          "name": "punctuation.separator.comma.dmis"
+        },
+        {
+          "match": "[A-Za-z_][A-Za-z0-9_]*",
+          "name": "variable.other.declaration.dmis"
+        }
+      ]
+    },
+    "macro-definition": {
+      "begin": "\\b(MACRO)\\s*(/)\\s*([A-Za-z_][A-Za-z0-9_]*)",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.control.structure.dmis"
+        },
+        "2": {
+          "name": "punctuation.separator.command.dmis"
+        },
+        "3": {
+          "name": "entity.name.function.macro.dmis"
+        }
+      },
+      "end": "(?=\\$\\$)|$",
+      "name": "meta.macro.definition.dmis",
+      "patterns": [
+        {
+          "include": "#continuation"
+        },
+        {
+          "match": ",",
+          "name": "punctuation.separator.comma.dmis"
+        },
+        {
+          "match": "[A-Za-z_][A-Za-z0-9_]*",
+          "name": "variable.parameter.dmis"
+        }
+      ]
+    },
+    "dialog-name": {
+      "patterns": [
+        {
+          "match": "\\b(BEGIN)\\s*(/)\\s*(DIALOG)\\s*(,)\\s*([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.structure.dmis"
+            },
+            "2": {
+              "name": "punctuation.separator.command.dmis"
+            },
+            "3": {
+              "name": "support.constant.parameter.dmis"
+            },
+            "4": {
+              "name": "punctuation.separator.comma.dmis"
+            },
+            "5": {
+              "name": "entity.name.function.dialog.dmis"
+            }
+          }
+        },
+        {
+          "match": "\\b(DIALOG)\\s*(/)\\s*([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": {
+              "name": "support.function.command.dmis"
+            },
+            "2": {
+              "name": "punctuation.separator.command.dmis"
+            },
+            "3": {
+              "name": "entity.name.function.dialog.dmis"
+            }
+          }
+        }
+      ]
+    },
+    "call": {
+      "match": "\\b(CALL)\\s*(/)\\s*([A-Za-z_][A-Za-z0-9_]*)(?:\\s*(\\|)\\s*([A-Za-z_][A-Za-z0-9_]*))?",
+      "captures": {
+        "1": {
+          "name": "keyword.control.flow.dmis"
+        },
+        "2": {
+          "name": "punctuation.separator.command.dmis"
+        },
+        "3": {
+          "name": "entity.name.function.macro.call.dmis"
+        },
+        "4": {
+          "name": "punctuation.separator.prefix.dmis"
+        },
+        "5": {
+          "name": "entity.name.namespace.prefix.dmis"
+        }
+      }
+    },
+    "definition": {
+      "match": "^\\s*(DAT|FA|FC|RT|VA|VF|VL|VW|D|F|S|T)\\s*(\\()\\s*([^)]*?)\\s*(\\))\\s*(=)",
+      "captures": {
+        "1": {
+          "name": "storage.modifier.reference.dmis"
+        },
+        "2": {
+          "name": "punctuation.section.parens.begin.dmis"
+        },
+        "3": {
+          "patterns": [
+            {
+              "include": "#variable"
+            },
+            {
+              "match": "[^$\\s]+",
+              "name": "entity.name.type.definition.dmis"
+            }
+          ]
+        },
+        "4": {
+          "name": "punctuation.section.parens.end.dmis"
+        },
+        "5": {
+          "name": "keyword.operator.assignment.dmis"
+        }
+      },
+      "name": "meta.definition.dmis"
+    },
+    "reference": {
+      "match": "\\b(DAT|FA|FC|RT|VA|VF|VL|VW|D|F|S|T)\\s*(\\()\\s*([^)]*?)\\s*(\\))",
+      "captures": {
+        "1": {
+          "name": "storage.modifier.reference.dmis"
+        },
+        "2": {
+          "name": "punctuation.section.parens.begin.dmis"
+        },
+        "3": {
+          "patterns": [
+            {
+              "include": "#variable"
+            },
+            {
+              "match": "[^$\\s]+",
+              "name": "entity.name.type.dmis"
+            }
+          ]
+        },
+        "4": {
+          "name": "punctuation.section.parens.end.dmis"
+        }
+      },
+      "name": "meta.reference.dmis"
+    },
+    "element-access": {
+      "match": "(&)([A-Za-z0-9_$äöüÄÖÜß]+)((?:\\|[A-Za-z0-9_$]+)+)",
+      "captures": {
+        "1": {
+          "name": "keyword.operator.element-access.dmis"
+        },
+        "2": {
+          "patterns": [
+            {
+              "include": "#variable"
+            },
+            {
+              "match": ".+",
+              "name": "entity.name.type.dmis"
+            }
+          ]
+        },
+        "3": {
+          "patterns": [
+            {
+              "match": "\\|",
+              "name": "punctuation.accessor.dmis"
+            },
+            {
+              "match": "\\b(FEATSTRAT|MCPOSX|MCPOSY|MCPOSZ|PCOUNT|POSW1|POSW2|POSX|POSY|POSZ|TYPE|DST|MCX|MCY|MCZ|WKL|DX|DY|DZ|FT|LT|A|D|X|Y|Z)\\b",
+              "name": "variable.other.property.dmis"
+            },
+            {
+              "include": "#variable"
+            },
+            {
+              "include": "#number"
+            }
+          ]
+        }
+      },
+      "name": "meta.element-access.dmis"
+    },
+    "variable": {
+      "patterns": [
+        {
+          "match": "(\\$)(SYSDMISMACRONAME|SYSTEACHINACTIVE|SHOWMACRODIALOG|SYSDMISAUTONAME|SYSDMISFILENAME|SYSEMPTYSTRING|PRINTERACTIVE|SYSAUTOACTIVE|GETUPPREFIX|SYSASACTIVE|FILEACTIVE|DATEMONTH|ERRORCODE|ERRORLINE|LOOPCOUNT|SPCACTIVE|SPCACTVIE|SYSNOGOTO|USERACTIV|USERLEVEL|DATEYEAR|SNSINDEX|TIMEHOUR|TOLLIMIT|TOLSTATE|UPPREFIX|USERNAME|CALLARG|DATEDAY|TIMEMIN|TIMESEC|SENSOR|DATE|TIME)\\b",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.variable.dmis"
+            },
+            "2": {
+              "name": "variable.language.system.dmis"
+            }
+          }
+        },
+        {
+          "match": "(\\$)([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.variable.dmis"
+            },
+            "2": {
+              "name": "variable.other.dmis"
+            }
+          }
+        }
+      ]
+    },
+    "function": {
+      "patterns": [
+        {
+          "match": "\\b(FLOOR|ACOS|ASIN|ATAN|CEIL|SQRT|ABS|COS|COT|DEG|EXP|RAD|RND|SGN|SIN|SQR|TAN|GZ|LN)(?=\\s*\\()",
+          "name": "support.function.math.dmis"
+        },
+        {
+          "match": "\\b(FILESELECT|WRITEARRAY|FILEEXIST|READARRAY|STRCMP|STRFCT|STRLEN)(?=\\s*\\()",
+          "name": "support.function.string.dmis"
+        }
+      ]
+    },
+    "command": {
+      "patterns": [
+        {
+          "match": "\\b(ONCANCEL|ONERROR|JUMPTO|CALL|LOOP|IF)\\s*(/)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.flow.dmis"
+            },
+            "2": {
+              "name": "punctuation.separator.command.dmis"
+            }
+          }
+        },
+        {
+          "match": "\\b(INCLUDE|INSERT|BEGIN|MACRO|END)\\s*(/)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.structure.dmis"
+            },
+            "2": {
+              "name": "punctuation.separator.command.dmis"
+            }
+          }
+        },
+        {
+          "match": "\\b(LET)\\s*(/)",
+          "captures": {
+            "1": {
+              "name": "keyword.other.let.dmis"
+            },
+            "2": {
+              "name": "punctuation.separator.command.dmis"
+            }
+          }
+        },
+        {
+          "match": "\\b(ALGDEF|DATDEF|DATSET|FILDEF|LITDEF|ROTATE|SNSDEF|WINDEF|TRANS|FEAT|TOL)\\s*(/)",
+          "captures": {
+            "1": {
+              "name": "storage.type.definition.dmis"
+            },
+            "2": {
+              "name": "punctuation.separator.command.dmis"
+            }
+          }
+        },
+        {
+          "match": "\\b(MIRROR|MOVETO|OUTPUT|PTMEAS|RECALL|ROTSET|SNSLCT|WKLPAN|WKPLAN|CONST|GOTAB|ROTAB|SNSET|GOTO|MEAS|MODE|SAVE)\\s*(/)",
+          "captures": {
+            "1": {
+              "name": "keyword.other.measurement.dmis"
+            },
+            "2": {
+              "name": "punctuation.separator.command.dmis"
+            }
+          }
+        },
+        {
+          "match": "\\b(PROTOCOL|GRAPHIC|DIALOG|SYSTEM|IMAGE|FILE|MENU|TEXT|CAD)\\s*(/)",
+          "captures": {
+            "1": {
+              "name": "support.function.command.dmis"
+            },
+            "2": {
+              "name": "punctuation.separator.command.dmis"
+            }
+          }
+        },
+        {
+          "match": "\\b(ENDFIL|ENDMAC)\\b",
+          "name": "keyword.control.structure.dmis"
+        },
+        {
+          "match": "\\b(ENDMES)\\b",
+          "name": "keyword.other.measurement.dmis"
+        },
+        {
+          "match": "\\b(ELSE|THEN)\\b",
+          "name": "keyword.control.flow.dmis"
+        }
+      ]
+    },
+    "dialog-control": {
+      "match": "(?i)^\\s*(CANCELBUTTON|DROPDOWNTEXT|OPTIONBUTTON|OPTIONGROUP|FILESELECT|PUSHBUTTON|CHECKBOX|COLORBOX|COMBOBOX|GROUPBOX|OKBUTTON|HSLIDER|LISTBOX|TEXTBOX|VSLIDER|BITMAP|TEXT)\\b(?=\\s*(,|$))",
+      "captures": {
+        "1": {
+          "name": "support.class.dialog.dmis"
+        }
+      }
+    },
+    "label-reference": {
+      "patterns": [
+        {
+          "match": "(\\()\\s*(EXIT)\\s*(\\))",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.label.begin.dmis"
+            },
+            "2": {
+              "name": "constant.language.exit.dmis"
+            },
+            "3": {
+              "name": "punctuation.definition.label.end.dmis"
+            }
+          }
+        },
+        {
+          "match": "(\\()\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*(\\))",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.label.begin.dmis"
+            },
+            "2": {
+              "name": "entity.name.function.label.dmis"
+            },
+            "3": {
+              "name": "punctuation.definition.label.end.dmis"
+            }
+          }
+        }
+      ]
+    },
+    "constant": {
+      "patterns": [
+        {
+          "match": "\\b(INVOLUTE|FLAECHE|CIRCLE|CYLNDR|ELLIPS|LENGTH|SPHERE|ANGLE|PLANE|POINT|TORUS|CONE|DIST|LINE)\\b",
+          "name": "support.type.feature.dmis"
+        },
+        {
+          "match": "\\b(VECTORTHETA|VECTORPHI|CIRCLTY|CYLCTY|LOCTOL|POINTX|POINTY|POINTZ|STRGHT|ANGLB|ANGLM|ANGLT|DISTB|EVTOL|LTPOS|VALUE|ANGL|AREA|DIAM|FLAT|FTOL|DST|RAD)\\b",
+          "name": "support.type.tolerance.dmis"
+        },
+        {
+          "match": "\\b[ABC]-AXIS\\b",
+          "name": "support.constant.axis.dmis"
+        },
+        {
+          "match": "-?\\b(XDIR|YDIR|ZDIR)\\b",
+          "name": "support.constant.direction.dmis"
+        },
+        {
+          "match": "\\b(DIALOGPARAMETER|TRANSPARENT|RGSTUPDATE|SELECTION1|SELECTION2|SELECTION3|ASYNCHRON|MEASSPEED|SCAN_DIST|DECISION|FORMFEED|HARDWARE|JOYSPEED|OPENREAD|POSITION|SCAN_DEV|SYNCHRON|VIEWPORT|EXECUTE|MAGENTA|OPTION1|OPTION2|OPTION3|PRINTER|ROTAXIS|SLIDER1|SLIDER2|SLIDER3|WFPCALI|APPEND|APPRCH|BEFORE|CHFILE|DELETE|DIALOG|EXPORT|GLOBAL|HEADER|IMPORT|MANUAL|MA_DEV|NOMINL|OUTPUT|POLNEG|REINIT|ROTNUL|ROTTOT|SCREEN|SEARCH|TT_DEV|WINDOW|XYPLAN|YELLOW|YZPLAN|ZXPLAN|BLACK|BROWN|CLEAR|CLOSE|COUNT|ERROR|FIXED|GREEN|INNER|INPUT|INTOF|LOCAL|MIDLI|MNDST|MODUS|OUTER|PRINT|PROBE|PT2PT|QUERY|ROTOT|SHORT|SOUND|SPEED|SYSOP|UNBND|VIDEO|WHITE|XAXIS|XORIG|YAXIS|YORIG|ZAXIS|ZORIG|ABSL|AUTO|BACK|BLUE|CART|CHAR|CODE|CYAN|EXIT|GRAY|HERE|LOAD|LONG|NONE|OBLQ|OPEN|PROG|READ|REAL|SURF|SYNC|THRU|WAIT|BOX|INI|INT|MAN|OFF|POL|RED|SPC|BF|BL|BV|MC|ON|RT|XY|YZ|ZX)\\b",
+          "name": "support.constant.parameter.dmis"
+        }
+      ]
+    },
+    "number": {
+      "match": "(?<![\\w.$])[-+]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][-+]?\\d+)?\\b",
+      "name": "constant.numeric.dmis"
+    },
+    "operator": {
+      "patterns": [
+        {
+          "match": "<=|>=|<>|<|>",
+          "name": "keyword.operator.comparison.dmis"
+        },
+        {
+          "match": "=",
+          "name": "keyword.operator.assignment.dmis"
+        },
+        {
+          "match": "[-+*/]",
+          "name": "keyword.operator.arithmetic.dmis"
+        }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "match": ",",
+          "name": "punctuation.separator.comma.dmis"
+        },
+        {
+          "match": ";",
+          "name": "punctuation.separator.index.dmis"
+        },
+        {
+          "match": "\\|",
+          "name": "punctuation.separator.dmis"
+        },
+        {
+          "match": "[\\[\\]]",
+          "name": "punctuation.section.brackets.dmis"
+        },
+        {
+          "match": "[()]",
+          "name": "punctuation.section.parens.dmis"
+        }
+      ]
+    }
+  }
 }
